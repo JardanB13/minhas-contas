@@ -25,8 +25,11 @@ header{background:var(--field);color:var(--fieldInk);padding:calc(10px + env(saf
 .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .top h1{font-size:17px;margin:0}
 .ib{width:44px;height:44px;border:0;background:transparent;border-radius:50%;font-size:22px;color:inherit;display:grid;place-items:center}
-.mes{display:flex;align-items:center}
-.mes span{font-weight:600;min-width:120px;text-align:center;text-transform:capitalize}
+.buy{margin-left:auto;border:0;background:var(--fieldInk);color:var(--field);border-radius:22px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.buy svg{width:18px;height:18px}
+.mrow{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;margin-bottom:14px}
+.mrow span{font-weight:700;text-transform:capitalize}
+.mrow button{width:52px;height:52px;border:0;background:none;font-size:24px}
 .lbl{font-size:13px;opacity:.75;margin:14px 0 0}
 .big{font-size:clamp(38px,11vw,54px);font-weight:800;line-height:1.05;margin:2px 0 12px;letter-spacing:-.02em}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -85,7 +88,7 @@ label.f input,label.f select{display:block;width:100%;margin-top:4px;height:48px
 <header><div class="wrap">
   <div class="top">
     <h1>Minhas Contas</h1>
-    <div class="mes"><button class="ib" id="mPrev" aria-label="Mês anterior">‹</button><span id="mLbl"></span><button class="ib" id="mNext" aria-label="Próximo mês">›</button></div>
+    <button class="buy" id="bBuy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Usei o cartão</button>
     <button class="ib" id="bMenu" aria-label="Menu">⋮</button>
   </div>
   <p class="lbl">Sobra do mês (em R$)</p>
@@ -155,7 +158,6 @@ function calc(m){
 const li=(attr,d,s,v,cls='')=>`<li><button type="button" class="main" ${attr}><span><span class="d">${d}</span>${s?`<span class="s">${s}</span>`:''}</span><span class="v num ${cls}">${v}</span></button></li>`;
 function render(){
   const C=calc(month);
-  $('mLbl').textContent=mName(month);
   $('hSobra').textContent=money(C.sobra);
   $('hIn').textContent=money(C.cash);$('hOut').textContent=money(C.out);$('hVr').textContent=money(C.vrLeft);
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
@@ -197,7 +199,7 @@ function render(){
       <div class="row"><span>Parcelas nesta fatura</span><b>${C.inst.length}</b></div>
       <div class="row"><span>Total que falta (incl. esta)</span><b class="num">${money(rest)}</b></div>
       <button type="button" class="btn ${cp?'sec':'pri'}" id="bCardPay" style="${cp?'':'background:var(--mint);color:#0b0b0b'}">${cp?'✓ Fatura paga · desfazer':'Marcar fatura como paga'}</button></div>`;
-    h+=C.inst.length?`<ul class="list">${C.inst.map(p=>li(`data-e="inst:${esc(p.id)}"`,`${esc(p.desc)}<span class="tag">${p.n}/${p.total}</span>`,p.left?`Faltam ${p.left} · última em ${esc(mName(p.end,1))}`:'Última parcela',money(p.amount))).join('')}</ul>`:`<div class="empty">Nenhuma parcela nesta fatura.</div>`;
+    h+=C.inst.length?`<ul class="list">${C.inst.map(p=>li(`data-e="inst:${esc(p.id)}"`,`${esc(p.desc)}<span class="tag">${p.total===1?'à vista':p.n+'/'+p.total}</span>`,p.total===1?'Compra à vista no cartão':p.left?`Faltam ${p.left} · última em ${esc(mName(p.end,1))}`:'Última parcela',money(p.amount))).join('')}</ul>`:`<div class="empty">Nenhuma parcela nesta fatura.</div>`;
     h+=`<p class="note">As parcelas avançam sozinhas mês a mês. Toque no + para incluir uma compra parcelada, ou no item para editar.</p>
     <button type="button" class="btn sec" id="bCardCfg" style="width:100%;margin-top:6px">Mudar nome ou vencimento do cartão</button>`;
   }
@@ -209,6 +211,7 @@ let edit=null;
 const F={
   inc:{title:'Ganho',col:'incomes',fields:[['name','Nome','text'],['amount','Valor mensal (R$)','money'],['kind','Tipo','select',[['dinheiro','Dinheiro (R$)'],['vr','Vale-refeição (VR)']]],['note','Observação (opcional)','text']]},
   fix:{title:'Gasto fixo',col:'fixed',fields:[['name','Nome','text'],['amount','Valor mensal (R$)','money'],['day','Dia do vencimento (opcional)','day']]},
+  buy:{title:'Compra no cartão',col:'inst',fields:[['desc','Produto ou loja','text'],['price','Valor total da compra (R$)','money'],['total','Parcelas (1 = à vista)','int'],['start','Entra na fatura de','select',()=>[0,1].map(i=>{const m=shift(month,i);return [m,`${D.card.name} dia ${pad(D.card.due)} · ${mName(m,1)}`]})]]},
   inst:{title:'Compra parcelada',col:'inst',fields:[['desc','Descrição','text'],['amount','Valor da parcela (R$)','money'],['total','Nº de parcelas','int'],['n','Parcela desta fatura','int']]},
   ex:{title:'Gasto avulso',col:'extras',fields:[['desc','Descrição','text'],['amount','Valor (R$)','money'],['date','Data','date'],['pay','Pago com','select',[['dinheiro','Dinheiro / cartão (R$)'],['vr','VR']]]]}
 };
@@ -219,9 +222,11 @@ function openForm(type,item){
   const v=item?{...item}:{};
   if(type==='inst'&&item)v.n=diff(item.start,month)+1;
   if(type==='inst'&&!item){v.n=1}
+  if(type==='buy'){v.total=1;v.start=month}
   if(type==='ex'&&!item){v.date=month===thisMonth?todayISO:month+'-01';v.pay='dinheiro'}
-  let h=`<h3>${item?'Editar':'Novo'}: ${cfg.title.toLowerCase()}</h3>`;
-  for(const [k,l,t,opts] of cfg.fields){
+  let h=type==='buy'?'<h3>Usei o cartão</h3>':`<h3>${item?'Editar':'Novo'}: ${cfg.title.toLowerCase()}</h3>`;
+  for(let [k,l,t,opts] of cfg.fields){
+    if(typeof opts==='function')opts=opts();
     const val=v[k]??'';
     if(t==='select')h+=`<label class="f">${l}<select name="${k}">${opts.map(([o,ol])=>`<option value="${o}" ${val===o?'selected':''}>${ol}</option>`).join('')}</select></label>`;
     else if(t==='money')h+=`<label class="f">${l}<input name="${k}" inputmode="decimal" placeholder="0,00" value="${val!==''?esc(Number(val).toFixed(2).replace('.',',')):''}"></label>`;
@@ -229,6 +234,7 @@ function openForm(type,item){
     else if(t==='date')h+=`<label class="f">${l}<input name="${k}" type="date" value="${esc(val)}"></label>`;
     else h+=`<label class="f">${l}<input name="${k}" maxlength="50" value="${esc(val)}"></label>`;
   }
+  if(type==='buy')h+=`<p class="note">Parcelado? Coloque o valor total e o nº de parcelas: o app divide e lança uma parcela por fatura.</p>`;
   if(type==='inst')h+=`<p class="note">Ex.: compra em 3x e esta fatura traz a 1ª → Nº de parcelas 3, Parcela desta fatura 1.</p>`;
   h+=`<p class="err" id="fErr"></p><div class="acts">${item?'<button type="button" class="btn del" id="fDel">Excluir</button>':''}<button type="button" class="btn sec" data-close>Cancelar</button><button class="btn pri">Salvar</button></div>`;
   showSheet(h);
@@ -247,9 +253,10 @@ $('sheet').addEventListener('submit',e=>{
     o[k]=x;
   }
   if(type==='inst'){if(o.n>o.total)return err('A parcela atual não pode passar do total.');o.start=shift(month,-(o.n-1));delete o.n}
+  if(type==='buy'){o.amount=Math.round(o.price/o.total*100)/100}
   if(type==='ex'&&o.date.slice(0,7)!==month)month=o.date.slice(0,7);
   const a=D[cfg.col],i=a.findIndex(x=>x.id===o.id);i>=0?a[i]=o:a.push(o);
-  save();closeSheet();render();toast('Salvo');
+  save();closeSheet();render();toast(type==='buy'?(o.total>1?`${o.total}x de ${money(o.amount)} lançado`:'Compra lançada')+(o.start!==month?` na fatura de ${mName(o.start,1)}`:''):'Salvo');
 });
 const err=m=>{$('fErr').textContent=m};
 $('sheet').addEventListener('click',e=>{
@@ -268,7 +275,7 @@ function saveCard(){
 }
 
 /* ---- menu / backup ---- */
-$('bMenu').onclick=()=>{edit={type:'menu'};showSheet(`<h3>Menu</h3><div class="menu">
+$('bMenu').onclick=()=>{edit={type:'menu'};showSheet(`<h3>Menu</h3><div class="mrow"><button type="button" data-act="mprev" aria-label="Mês anterior">‹</button><span id="mLbl">${esc(mName(month))}</span><button type="button" data-act="mnext" aria-label="Próximo mês">›</button></div><div class="menu">
   <button type="button" class="btn sec" data-act="export">Salvar backup (arquivo)</button>
   <button type="button" class="btn sec" data-act="import">Restaurar backup</button>
   <button type="button" class="btn sec" data-act="install">Como instalar no celular</button>
@@ -276,6 +283,7 @@ $('bMenu').onclick=()=>{edit={type:'menu'};showSheet(`<h3>Menu</h3><div class="m
   <button type="button" class="btn pri" style="width:100%" data-close>Fechar</button></div>
   <p class="note">Seus dados ficam só neste aparelho. Faça um backup de vez em quando.</p>`)};
 function menuAct(a,t){
+  if(a==='mprev'||a==='mnext'){month=shift(month,a==='mprev'?-1:1);$('mLbl').textContent=mName(month);render();return}
   if(a==='export'){const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=`minhas-contas-backup-${todayISO}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup salvo nos downloads')}
   if(a==='import')$('fileIn').click();
   if(a==='install')showSheet(`<h3>Instalar no celular</h3><p><b>Android (Chrome):</b> menu ⋮ → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p><p><b>iPhone (Safari):</b> botão Compartilhar → <b>Adicionar à Tela de Início</b>.</p><p class="note">Depois disso o app abre com ícone próprio, em tela cheia e funciona sem internet.</p><div class="acts"><button type="button" class="btn pri" data-close>Entendi</button></div>`);
@@ -305,9 +313,8 @@ $('view').addEventListener('click',e=>{
 });
 $('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-$('fab').onclick=()=>openForm({resumo:'ex',ganhos:'inc',fixos:'fix',cartao:'inst'}[tab]);
-$('mPrev').onclick=()=>{month=shift(month,-1);render()};
-$('mNext').onclick=()=>{month=shift(month,1);render()};
+$('fab').onclick=()=>openForm({resumo:'ex',ganhos:'inc',fixos:'fix',cartao:'buy'}[tab]);
+$('bBuy').onclick=()=>openForm('buy');
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();scrollTo(0,0)}});
 load();render();fromHash();
 window.addEventListener('hashchange',fromHash);
