@@ -348,7 +348,32 @@ $('bBuy').onclick=()=>openForm('buy');
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();scrollTo(0,0)}});
 load();render();fromHash();
 window.addEventListener('hashchange',fromHash);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---- atualização automática ---- */
+const APP_VER='2026.12.02-5';
+let swReg=null,reloading=false;
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload()}});
+}
+async function checkUpdate(){
+  if(!navigator.onLine||reloading)return;
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const {v}=await r.json();
+    if(v&&v!==APP_VER){
+      if($('veil').classList.contains('open'))return; /* não interrompe um formulário aberto */
+      let tried='';try{tried=sessionStorage.getItem('mc-upd')||''}catch(e){}
+      if(tried===v)return; /* já tentou esta versão: evita loop */
+      try{sessionStorage.setItem('mc-upd',v)}catch(e){}
+      reloading=true;toast('Atualizando o app…');
+      try{if(swReg)await swReg.update()}catch(e){}
+      setTimeout(()=>location.reload(),600);
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+window.addEventListener('focus',checkUpdate);window.addEventListener('online',checkUpdate);
+setTimeout(checkUpdate,1500);
 }
 </script>
 </body>
