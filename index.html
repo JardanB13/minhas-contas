@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b8f5d0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Minhas Contas</title>
+<style>
+:root{--bg:#fff;--ink:#0b0b0b;--mute:#5c5c5c;--line:#e8e8e8;--card:#f5f5f5;--mint:#b8f5d0;--field:#b8f5d0;--fieldInk:#0b0b0b;--red:#c4251c;--green:#0b7a43;--vr:#7a4bd1}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--ink:#f4f4f4;--mute:#a3a3a3;--line:#262626;--card:#161616;--field:#0f2219;--fieldInk:#b8f5d0;--red:#ff8a80;--green:#7ee2a8;--vr:#c4a6ff}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{background:var(--field);color:var(--fieldInk);padding:calc(10px + env(safe-area-inset-top)) 16px 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.top h1{font-size:17px;margin:0}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:50%;font-size:22px;color:inherit;display:grid;place-items:center}
+.mes{display:flex;align-items:center}
+.mes span{font-weight:600;min-width:120px;text-align:center;text-transform:capitalize}
+.lbl{font-size:13px;opacity:.75;margin:14px 0 0}
+.big{font-size:clamp(38px,11vw,54px);font-weight:800;line-height:1.05;margin:2px 0 12px;letter-spacing:-.02em}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tri div{background:rgba(255,255,255,.5);border-radius:14px;padding:9px 10px}
+@media(prefers-color-scheme:dark){.tri div{background:rgba(184,245,208,.08)}}
+.tri small{display:block;font-size:12px;opacity:.75}
+.tri b{font-size:16px}
+main{padding:16px}
+h2{font-size:19px;margin:22px 0 8px}h2:first-child{margin-top:2px}
+h2 small{font-weight:500;font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+.box{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row.tot{border-top:1px solid var(--line);padding-top:8px;font-weight:700}
+ul.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.list .main{flex:1;border:0;background:none;text-align:left;padding:10px 2px;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:56px}
+.d{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s{display:block;font-size:13px;color:var(--mute)}
+.v{font-weight:700}
+.in{color:var(--green)}.late{color:var(--red)}.vr{color:var(--vr)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--mint);color:#0b0b0b;margin-left:6px;vertical-align:1px}
+.chk{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;font-size:18px}
+.chk.on{background:var(--mint);border-color:var(--mint);color:#0b0b0b}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:24px 10px;border:1px dashed var(--line);border-radius:14px}
+.cardhead{background:var(--ink);color:var(--bg);border-radius:18px;padding:16px;margin-bottom:12px}
+.cardhead small{opacity:.7;font-size:13px;display:block}
+.cardhead .big{font-size:36px;margin:4px 0 6px}
+.cardhead .row{font-size:14px}
+.cardhead button{margin-top:10px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{border:0;background:none;height:62px;font-size:12.5px;font-weight:500;color:var(--mute);display:grid;place-items:center;align-content:center;gap:2px}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--ink);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:32px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:6}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:none;align-items:flex-end;justify-content:center}
+.veil.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet h3{font-size:21px;margin:0 0 12px}
+label.f{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.btn{flex:1;min-height:50px;border-radius:14px;border:0;font-weight:700;font-size:16px;padding:0 16px}
+.pri{background:var(--ink);color:var(--bg)}.sec{background:var(--card)}
+.del{background:transparent;color:var(--red);border:1px solid var(--line);flex:none}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:0 0 6px}
+.menu .btn{width:100%;margin-bottom:10px;text-align:left}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none;max-width:90vw}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>Minhas Contas</h1>
+    <div class="mes"><button class="ib" id="mPrev" aria-label="Mês anterior">‹</button><span id="mLbl"></span><button class="ib" id="mNext" aria-label="Próximo mês">›</button></div>
+    <button class="ib" id="bMenu" aria-label="Menu">⋮</button>
+  </div>
+  <p class="lbl">Sobra do mês (em R$)</p>
+  <div class="big num" id="hSobra">R$ 0,00</div>
+  <div class="tri">
+    <div><small>Entra (R$)</small><b class="num" id="hIn"></b></div>
+    <div><small>Sai</small><b class="num" id="hOut"></b></div>
+    <div><small>VR</small><b class="num" id="hVr"></b></div>
+  </div>
+</div></header>
+<main class="wrap" id="view"></main>
+<button class="fab" id="fab" aria-label="Adicionar">+</button>
+<nav class="tabs">
+  <button data-tab="resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumo</button>
+  <button data-tab="ganhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Ganhos</button>
+  <button data-tab="fixos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Fixos</button>
+  <button data-tab="cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Cartão</button>
+</nav>
+<div class="veil" id="veil"><form class="sheet" id="sheet" autocomplete="off"></form></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const money=v=>brl.format(v||0);
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const todayISO=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const thisMonth=todayISO.slice(0,7);
+const KEY='minhas-contas-v2';
+const EMPTY=()=>({incomes:[],fixed:[],card:{name:'Cartão',due:5,paid:{}},inst:[],extras:[]});
+let D=EMPTY(),month=thisMonth,tab='resumo';
+
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)D=Object.assign(EMPTY(),x)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar neste aparelho.')}}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+
+/* ---- datas ---- */
+const mParts=m=>m.split('-').map(Number);
+const shift=(m,n)=>{const [y,mo]=mParts(m);const d=new Date(y,mo-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+const diff=(a,b)=>{const [ay,am]=mParts(a),[by,bm]=mParts(b);return (by-ay)*12+(bm-am)};
+const mName=(m,short)=>{const [y,mo]=mParts(m);return new Date(y,mo-1,1).toLocaleDateString('pt-BR',short?{month:'short',year:'numeric'}:{month:'long',year:'numeric'}).replace('. de ','/').replace(' de ','/')};
+
+/* ---- cálculos do mês ---- */
+function instOf(m){
+  return D.inst.map(p=>({...p,n:diff(p.start,m)+1})).filter(p=>p.n>=1&&p.n<=p.total)
+    .map(p=>({...p,left:p.total-p.n,end:shift(p.start,p.total-1)}));
+}
+function calc(m){
+  const inc=D.incomes.filter(i=>!i.start||i.start<=m);
+  const cash=inc.filter(i=>i.kind!=='vr').reduce((s,i)=>s+i.amount,0);
+  const vr=inc.filter(i=>i.kind==='vr').reduce((s,i)=>s+i.amount,0);
+  const fixed=D.fixed.filter(f=>!f.start||f.start<=m);
+  const fixT=fixed.reduce((s,f)=>s+f.amount,0);
+  const inst=instOf(m);
+  const cardT=inst.reduce((s,p)=>s+p.amount,0);
+  const ex=D.extras.filter(e=>e.date.slice(0,7)===m);
+  const exCash=ex.filter(e=>e.pay!=='vr').reduce((s,e)=>s+e.amount,0);
+  const exVr=ex.filter(e=>e.pay==='vr').reduce((s,e)=>s+e.amount,0);
+  const out=fixT+cardT+exCash;
+  return {inc,cash,vr,fixed,fixT,inst,cardT,ex,exCash,exVr,out,sobra:cash-out,vrLeft:vr-exVr};
+}
+
+/* ---- telas ---- */
+const li=(attr,d,s,v,cls='')=>`<li><button type="button" class="main" ${attr}><span><span class="d">${d}</span>${s?`<span class="s">${s}</span>`:''}</span><span class="v num ${cls}">${v}</span></button></li>`;
+function render(){
+  const C=calc(month);
+  $('mLbl').textContent=mName(month);
+  $('hSobra').textContent=money(C.sobra);
+  $('hIn').textContent=money(C.cash);$('hOut').textContent=money(C.out);$('hVr').textContent=money(C.vrLeft);
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  let h='';
+  if(tab==='resumo'){
+    h+=`<h2>Balanço de ${esc(mName(month))}</h2><div class="box">
+      <div class="row"><span>Ganhos em R$</span><b class="num in">${money(C.cash)}</b></div>
+      <div class="row"><span>Gastos fixos</span><b class="num">− ${money(C.fixT)}</b></div>
+      <div class="row"><span>${esc(D.card.name)} (parcelas)</span><b class="num">− ${money(C.cardT)}</b></div>
+      <div class="row"><span>Gastos avulsos</span><b class="num">− ${money(C.exCash)}</b></div>
+      <div class="row tot"><span>Sobra</span><b class="num ${C.sobra<0?'late':'in'}">${money(C.sobra)}</b></div></div>
+      <div class="box" style="margin-top:10px"><div class="row"><span>VR do mês</span><b class="num vr">${money(C.vr)}</b></div>
+      <div class="row"><span>Usado no VR</span><b class="num">− ${money(C.exVr)}</b></div>
+      <div class="row tot"><span>VR disponível</span><b class="num vr">${money(C.vrLeft)}</b></div></div>
+      <p class="note">O VR fica separado e não entra na sobra em R$.</p>`;
+    const parts=[['Fixos',C.fixT],[D.card.name,C.cardT],['Avulsos',C.exCash]].filter(p=>p[1]>0);
+    if(C.cash>0&&parts.length){h+=`<h2>Quanto da renda vai embora</h2><div class="box">${parts.map(([n,v])=>`<div><div class="row"><span>${esc(n)}</span><b class="num">${Math.round(v/C.cash*100)}%</b></div><div class="bar"><i style="width:${Math.min(100,v/C.cash*100)}%"></i></div></div>`).join('')}</div>`}
+    h+=`<h2>Gastos avulsos <small>· toque em + para lançar</small></h2>`;
+    const ex=[...C.ex].sort((a,b)=>b.date.localeCompare(a.date));
+    h+=ex.length?`<ul class="list">${ex.map(e=>li(`data-e="ex:${esc(e.id)}"`,esc(e.desc),`${e.date.split('-').reverse().slice(0,2).join('/')} · ${e.pay==='vr'?'pago no VR':'em R$'}`,money(e.amount),e.pay==='vr'?'vr':'')).join('')}</ul>`:`<div class="empty">Nenhum gasto avulso neste mês.</div>`;
+  }else if(tab==='ganhos'){
+    const cash=C.inc.filter(i=>i.kind!=='vr'),vr=C.inc.filter(i=>i.kind==='vr');
+    h+=`<h2>Ganhos em dinheiro <small>· ${money(C.cash)}</small></h2>`;
+    h+=cash.length?`<ul class="list">${cash.map(i=>li(`data-e="inc:${esc(i.id)}"`,esc(i.name),esc(i.note||'Todo mês'),money(i.amount),'in')).join('')}</ul>`:`<div class="empty">Nenhum ganho cadastrado.</div>`;
+    h+=`<h2>Vale-refeição (VR) <small>· ${money(C.vr)}</small></h2>`;
+    h+=vr.length?`<ul class="list">${vr.map(i=>li(`data-e="inc:${esc(i.id)}"`,esc(i.name),esc(i.note||'Todo mês'),money(i.amount),'vr')).join('')}</ul>`:`<div class="empty">Nenhum VR cadastrado.</div>`;
+    h+=`<p class="note">Toque em um ganho para editar. O + adiciona um novo.</p>`;
+  }else if(tab==='fixos'){
+    const paid=C.fixed.filter(f=>f.paid&&f.paid[month]).reduce((s,f)=>s+f.amount,0);
+    h+=`<h2>Gastos fixos <small>· ${money(C.fixT)} por mês</small></h2>
+    <div class="box"><div class="row"><span>Pago em ${esc(mName(month,1))}</span><b class="num in">${money(paid)}</b></div><div class="row"><span>Falta pagar</span><b class="num ${C.fixT-paid>0?'late':''}">${money(C.fixT-paid)}</b></div></div>`;
+    h+=C.fixed.length?`<ul class="list" style="margin-top:6px">${C.fixed.map(f=>{const on=!!(f.paid&&f.paid[month]);return `<li><button type="button" class="chk ${on?'on':''}" data-pay="${esc(f.id)}" aria-label="${on?'Desmarcar':'Marcar como pago'}">${on?'✓':''}</button>`+li(`data-e="fix:${esc(f.id)}"`,esc(f.name),(f.day?'Vence dia '+f.day+' · ':'')+(on?'Pago':'A pagar'),money(f.amount)).slice(4)}).join('')}</ul>`:`<div class="empty">Nenhum gasto fixo.</div>`;
+    h+=`<p class="note">Toque no círculo para marcar como pago neste mês.</p>`;
+  }else{
+    const cp=!!(D.card.paid&&D.card.paid[month]);
+    const rest=C.inst.reduce((s,p)=>s+p.amount*(p.left+1),0);
+    h+=`<div class="cardhead"><small>${esc(D.card.name)} dia ${pad(D.card.due)}/${pad(mParts(month)[1])}/${mParts(month)[0]}</small>
+      <div class="big num">${money(C.cardT)}</div>
+      <div class="row"><span>Parcelas nesta fatura</span><b>${C.inst.length}</b></div>
+      <div class="row"><span>Total que falta (incl. esta)</span><b class="num">${money(rest)}</b></div>
+      <button type="button" class="btn ${cp?'sec':'pri'}" id="bCardPay" style="${cp?'':'background:var(--mint);color:#0b0b0b'}">${cp?'✓ Fatura paga · desfazer':'Marcar fatura como paga'}</button></div>`;
+    h+=C.inst.length?`<ul class="list">${C.inst.map(p=>li(`data-e="inst:${esc(p.id)}"`,`${esc(p.desc)}<span class="tag">${p.n}/${p.total}</span>`,p.left?`Faltam ${p.left} · última em ${esc(mName(p.end,1))}`:'Última parcela',money(p.amount))).join('')}</ul>`:`<div class="empty">Nenhuma parcela nesta fatura.</div>`;
+    h+=`<p class="note">As parcelas avançam sozinhas mês a mês. Toque no + para incluir uma compra parcelada, ou no item para editar.</p>
+    <button type="button" class="btn sec" id="bCardCfg" style="width:100%;margin-top:6px">Mudar nome ou vencimento do cartão</button>`;
+  }
+  $('view').innerHTML=h;
+}
+
+/* ---- formulários ---- */
+let edit=null;
+const F={
+  inc:{title:'Ganho',col:'incomes',fields:[['name','Nome','text'],['amount','Valor mensal (R$)','money'],['kind','Tipo','select',[['dinheiro','Dinheiro (R$)'],['vr','Vale-refeição (VR)']]],['note','Observação (opcional)','text']]},
+  fix:{title:'Gasto fixo',col:'fixed',fields:[['name','Nome','text'],['amount','Valor mensal (R$)','money'],['day','Dia do vencimento (opcional)','day']]},
+  inst:{title:'Compra parcelada',col:'inst',fields:[['desc','Descrição','text'],['amount','Valor da parcela (R$)','money'],['total','Nº de parcelas','int'],['n','Parcela desta fatura','int']]},
+  ex:{title:'Gasto avulso',col:'extras',fields:[['desc','Descrição','text'],['amount','Valor (R$)','money'],['date','Data','date'],['pay','Pago com','select',[['dinheiro','Dinheiro / cartão (R$)'],['vr','VR']]]]}
+};
+function parseVal(s){s=String(s).trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?Math.round(n*100)/100:NaN}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openForm(type,item){
+  const cfg=F[type];edit={type,item};
+  const v=item?{...item}:{};
+  if(type==='inst'&&item)v.n=diff(item.start,month)+1;
+  if(type==='inst'&&!item){v.n=1}
+  if(type==='ex'&&!item){v.date=month===thisMonth?todayISO:month+'-01';v.pay='dinheiro'}
+  let h=`<h3>${item?'Editar':'Novo'}: ${cfg.title.toLowerCase()}</h3>`;
+  for(const [k,l,t,opts] of cfg.fields){
+    const val=v[k]??'';
+    if(t==='select')h+=`<label class="f">${l}<select name="${k}">${opts.map(([o,ol])=>`<option value="${o}" ${val===o?'selected':''}>${ol}</option>`).join('')}</select></label>`;
+    else if(t==='money')h+=`<label class="f">${l}<input name="${k}" inputmode="decimal" placeholder="0,00" value="${val!==''?esc(Number(val).toFixed(2).replace('.',',')):''}"></label>`;
+    else if(t==='int'||t==='day')h+=`<label class="f">${l}<input name="${k}" type="number" inputmode="numeric" min="1" max="${t==='day'?31:120}" value="${esc(val)}"></label>`;
+    else if(t==='date')h+=`<label class="f">${l}<input name="${k}" type="date" value="${esc(val)}"></label>`;
+    else h+=`<label class="f">${l}<input name="${k}" maxlength="50" value="${esc(val)}"></label>`;
+  }
+  if(type==='inst')h+=`<p class="note">Ex.: compra em 3x e esta fatura traz a 1ª → Nº de parcelas 3, Parcela desta fatura 1.</p>`;
+  h+=`<p class="err" id="fErr"></p><div class="acts">${item?'<button type="button" class="btn del" id="fDel">Excluir</button>':''}<button type="button" class="btn sec" data-close>Cancelar</button><button class="btn pri">Salvar</button></div>`;
+  showSheet(h);
+}
+function showSheet(h){$('sheet').innerHTML=h;$('veil').classList.add('open');setTimeout(()=>{const i=$('sheet').querySelector('input');if(i)i.focus()},80)}
+const closeSheet=()=>{$('veil').classList.remove('open');edit=null};
+$('sheet').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!edit||!F[edit.type]){if(edit&&edit.type==='card')saveCard();return}
+  const {type,item}=edit,cfg=F[type],fd=new FormData($('sheet')),o=item?{...item}:{id:newId()};
+  for(const [k,l,t] of cfg.fields){
+    let x=fd.get(k);
+    if(t==='money'){x=parseVal(x);if(!(x>0))return err('Informe '+l.toLowerCase()+'.')}
+    else if(t==='int'||t==='day'){x=parseInt(x,10);if(t==='day'&&!x){delete o[k];continue}if(!(x>=1))return err('Informe '+l.toLowerCase()+'.')}
+    else{x=String(x||'').trim();if(!x&&!/opcional/.test(l))return err('Preencha '+l.toLowerCase()+'.')}
+    o[k]=x;
+  }
+  if(type==='inst'){if(o.n>o.total)return err('A parcela atual não pode passar do total.');o.start=shift(month,-(o.n-1));delete o.n}
+  if(type==='ex'&&o.date.slice(0,7)!==month)month=o.date.slice(0,7);
+  const a=D[cfg.col],i=a.findIndex(x=>x.id===o.id);i>=0?a[i]=o:a.push(o);
+  save();closeSheet();render();toast('Salvo');
+});
+const err=m=>{$('fErr').textContent=m};
+$('sheet').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-close'))return closeSheet();
+  if(t.id==='fDel'){
+    if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Confirmar exclusão';return}
+    const col=F[edit.type].col;D[col]=D[col].filter(x=>x.id!==edit.item.id);save();closeSheet();render();toast('Excluído');
+  }
+  if(t.dataset.act)menuAct(t.dataset.act,t);
+});
+function saveCard(){
+  const fd=new FormData($('sheet'));const due=parseInt(fd.get('due'),10);const name=String(fd.get('name')||'').trim()||'Cartão';
+  if(!(due>=1&&due<=31))return err('Dia de vencimento entre 1 e 31.');
+  D.card.name=name;D.card.due=due;save();closeSheet();render();
+}
+
+/* ---- menu / backup ---- */
+$('bMenu').onclick=()=>{edit={type:'menu'};showSheet(`<h3>Menu</h3><div class="menu">
+  <button type="button" class="btn sec" data-act="export">Salvar backup (arquivo)</button>
+  <button type="button" class="btn sec" data-act="import">Restaurar backup</button>
+  <button type="button" class="btn sec" data-act="install">Como instalar no celular</button>
+  <button type="button" class="btn del" style="width:100%" data-act="wipe">Apagar todos os dados</button>
+  <button type="button" class="btn pri" style="width:100%" data-close>Fechar</button></div>
+  <p class="note">Seus dados ficam só neste aparelho. Faça um backup de vez em quando.</p>`)};
+function menuAct(a,t){
+  if(a==='export'){const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=`minhas-contas-backup-${todayISO}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup salvo nos downloads')}
+  if(a==='import')$('fileIn').click();
+  if(a==='install')showSheet(`<h3>Instalar no celular</h3><p><b>Android (Chrome):</b> menu ⋮ → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p><p><b>iPhone (Safari):</b> botão Compartilhar → <b>Adicionar à Tela de Início</b>.</p><p class="note">Depois disso o app abre com ícone próprio, em tela cheia e funciona sem internet.</p><div class="acts"><button type="button" class="btn pri" data-close>Entendi</button></div>`);
+  if(a==='wipe'){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Toque de novo para apagar tudo';return}D=EMPTY();save();closeSheet();render();toast('Dados apagados')}
+}
+$('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{importData(JSON.parse(await f.text()))}catch(x){toast('Arquivo inválido')}e.target.value=''};
+function importData(x){
+  if(!x||!Array.isArray(x.incomes)||!Array.isArray(x.inst))return toast('Arquivo inválido');
+  D=Object.assign(EMPTY(),x);save();closeSheet();render();toast('Dados carregados');
+}
+function fromHash(){
+  const m=location.hash.match(/^#importar=([A-Za-z0-9_\-]+)$/);if(!m)return;
+  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const txt=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));
+    const x=JSON.parse(txt);history.replaceState(null,'',location.pathname);
+    if(D.incomes.length||D.inst.length||D.fixed.length){edit={type:'seed'};window.__seed=x;showSheet(`<h3>Carregar dados iniciais?</h3><p>Isso substitui o que já está salvo neste aparelho.</p><div class="acts"><button type="button" class="btn sec" data-close>Manter os atuais</button><button type="button" class="btn pri" id="seedOk">Substituir</button></div>`);$('seedOk').onclick=()=>importData(window.__seed)}
+    else importData(x);
+  }catch(e){toast('Link de importação inválido')}
+}
+
+/* ---- eventos ---- */
+$('view').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='bCardPay'){D.card.paid=D.card.paid||{};D.card.paid[month]?delete D.card.paid[month]:D.card.paid[month]=todayISO;save();render();return}
+  if(t.id==='bCardCfg'){edit={type:'card'};showSheet(`<h3>Cartão</h3><label class="f">Nome<input name="name" maxlength="30" value="${esc(D.card.name)}"></label><label class="f">Dia do vencimento<input name="due" type="number" min="1" max="31" inputmode="numeric" value="${D.card.due}"></label><p class="err" id="fErr"></p><div class="acts"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn pri">Salvar</button></div>`);return}
+  if(t.dataset.pay){const f=D.fixed.find(x=>x.id===t.dataset.pay);if(!f)return;f.paid=f.paid||{};f.paid[month]?delete f.paid[month]:f.paid[month]=todayISO;save();render();return}
+  if(t.dataset.e){const [type,id]=t.dataset.e.split(':');const it=D[F[type].col].find(x=>x.id===id);if(it)openForm(type,it)}
+});
+$('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('fab').onclick=()=>openForm({resumo:'ex',ganhos:'inc',fixos:'fix',cartao:'inst'}[tab]);
+$('mPrev').onclick=()=>{month=shift(month,-1);render()};
+$('mNext').onclick=()=>{month=shift(month,1);render()};
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();scrollTo(0,0)}});
+load();render();fromHash();
+window.addEventListener('hashchange',fromHash);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
