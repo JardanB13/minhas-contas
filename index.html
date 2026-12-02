@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b8f5d0">
+<meta name="theme-color" content="#e9e7e3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222120" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Contas">
@@ -13,8 +14,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Minhas Contas</title>
 <style>
-:root{--bg:#fff;--ink:#0b0b0b;--mute:#5c5c5c;--line:#e8e8e8;--card:#f5f5f5;--mint:#b8f5d0;--field:#b8f5d0;--fieldInk:#0b0b0b;--red:#c4251c;--green:#0b7a43;--vr:#7a4bd1}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--ink:#f4f4f4;--mute:#a3a3a3;--line:#262626;--card:#161616;--field:#0f2219;--fieldInk:#b8f5d0;--red:#ff8a80;--green:#7ee2a8;--vr:#c4a6ff}}
+:root{--bg:#fafaf9;--ink:#1f1e1c;--mute:#6b6862;--line:#e5e3df;--card:#f0efec;--mint:#dedad3;--field:#e9e7e3;--fieldInk:#1f1e1c;--red:#a8432f;--green:#3d6b52;--vr:#6a5e80}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--ink:#ecebe8;--mute:#9e9b95;--line:#2b2a28;--card:#1d1c1b;--mint:#3a3835;--field:#222120;--fieldInk:#ecebe8;--red:#e0907f;--green:#9cc4ab;--vr:#b3a8c9}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -33,8 +34,8 @@ header{background:var(--field);color:var(--fieldInk);padding:calc(10px + env(saf
 .lbl{font-size:13px;opacity:.75;margin:14px 0 0}
 .big{font-size:clamp(38px,11vw,54px);font-weight:800;line-height:1.05;margin:2px 0 12px;letter-spacing:-.02em}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tri div{background:rgba(255,255,255,.5);border-radius:14px;padding:9px 10px}
-@media(prefers-color-scheme:dark){.tri div{background:rgba(184,245,208,.08)}}
+.tri div{background:rgba(255,255,255,.6);border-radius:14px;padding:9px 10px}
+@media(prefers-color-scheme:dark){.tri div{background:rgba(255,255,255,.05)}}
 .tri small{display:block;font-size:12px;opacity:.75}
 .tri b{font-size:16px}
 main{padding:16px}
@@ -51,9 +52,9 @@ ul.list{list-style:none;margin:0;padding:0}
 .s{display:block;font-size:13px;color:var(--mute)}
 .v{font-weight:700}
 .in{color:var(--green)}.late{color:var(--red)}.vr{color:var(--vr)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--mint);color:#0b0b0b;margin-left:6px;vertical-align:1px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--mint);color:var(--ink);margin-left:6px;vertical-align:1px}
 .chk{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;font-size:18px}
-.chk.on{background:var(--mint);border-color:var(--mint);color:#0b0b0b}
+.chk.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink)}
 .empty{text-align:center;color:var(--mute);padding:24px 10px;border:1px dashed var(--line);border-radius:14px}
 .cardhead{background:var(--ink);color:var(--bg);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -198,7 +199,7 @@ function render(){
       <div class="big num">${money(C.cardT)}</div>
       <div class="row"><span>Parcelas nesta fatura</span><b>${C.inst.length}</b></div>
       <div class="row"><span>Total que falta (incl. esta)</span><b class="num">${money(rest)}</b></div>
-      <button type="button" class="btn ${cp?'sec':'pri'}" id="bCardPay" style="${cp?'':'background:var(--mint);color:#0b0b0b'}">${cp?'✓ Fatura paga · desfazer':'Marcar fatura como paga'}</button></div>`;
+      <button type="button" class="btn ${cp?'sec':'pri'}" id="bCardPay" style="${cp?'':'background:var(--bg);color:var(--ink)'}">${cp?'✓ Fatura paga · desfazer':'Marcar fatura como paga'}</button></div>`;
     h+=C.inst.length?`<ul class="list">${C.inst.map(p=>li(`data-e="inst:${esc(p.id)}"`,`${esc(p.desc)}<span class="tag">${p.total===1?'à vista':p.n+'/'+p.total}</span>`,p.total===1?'Compra à vista no cartão':p.left?`Faltam ${p.left} · última em ${esc(mName(p.end,1))}`:'Última parcela',money(p.amount))).join('')}</ul>`:`<div class="empty">Nenhuma parcela nesta fatura.</div>`;
     h+=`<p class="note">As parcelas avançam sozinhas mês a mês. Toque no + para incluir uma compra parcelada, ou no item para editar.</p>
     <button type="button" class="btn sec" id="bCardCfg" style="width:100%;margin-top:6px">Mudar nome ou vencimento do cartão</button>`;
