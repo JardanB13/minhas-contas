@@ -80,6 +80,9 @@ details[open] .chev{transform:rotate(180deg)}
 .paybtn.on{background:var(--bg);color:var(--ink);border-color:var(--bg);opacity:1}
 .cardhead .big{margin:8px 0 2px}
 .link{display:block;margin:14px auto 0;border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;min-height:44px}
+.hint{max-width:640px;margin:12px auto 0;padding:12px 14px;border-radius:14px;background:#f6e7c8;color:#4a3a14;font-size:14px;width:calc(100% - 32px)}
+.hint button{border:0;background:#4a3a14;color:#fff;border-radius:16px;padding:6px 12px;margin-top:6px;font-weight:700;font-size:13px}
+@media(prefers-color-scheme:dark){.hint{background:#3a3020;color:#f0dfb8}.hint button{background:#f0dfb8;color:#3a3020}}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs button{border:0;background:none;height:62px;font-size:12.5px;font-weight:500;color:var(--mute);display:grid;place-items:center;align-content:center;gap:2px}
 nav.tabs svg{width:22px;height:22px}
@@ -143,8 +146,27 @@ const KEY='minhas-contas-v2';
 const EMPTY=()=>({incomes:[],fixed:[],card:{name:'Cartão',due:5,paid:{}},inst:[],extras:[]});
 let D=EMPTY(),month=thisMonth,tab='resumo';
 
+/* ---- armazenamento: localStorage + IndexedDB (cópia de segurança) ---- */
+const hasData=x=>!!x&&((x.incomes||[]).length+(x.fixed||[]).length+(x.inst||[]).length+(x.extras||[]).length)>0;
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('minhas-contas',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbGet(k){const db=await idb();return new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
+async function idbSet(k,v){const db=await idb();return new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)D=Object.assign(EMPTY(),x)}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar neste aparelho.')}}
+async function loadDeep(){
+  try{
+    const x=await idbGet('data');
+    if(x&&hasData(x)&&(!hasData(D)||(x.savedAt||0)>(D.savedAt||0))){D=Object.assign(EMPTY(),x);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}render()}
+  }catch(e){}
+}
+let persistAsked=false;
+function save(){
+  D.savedAt=Date.now();
+  const json=JSON.stringify(D);
+  try{localStorage.setItem(KEY,json)}catch(e){}
+  idbSet('data',JSON.parse(json)).then(ok=>{if(!ok)toast('Não consegui salvar neste aparelho.')}).catch(()=>{});
+  idbGet('snaps').then(a=>{a=Array.isArray(a)?a:[];const day=todayISO;a=a.filter(x=>x.day!==day);a.unshift({day,data:JSON.parse(json)});idbSet('snaps',a.slice(0,10))}).catch(()=>{});
+  if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().catch(()=>{})}
+}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 
 /* ---- datas ---- */
@@ -307,7 +329,8 @@ function saveCard(){
 /* ---- menu / backup ---- */
 $('bMenu').onclick=()=>{edit={type:'menu'};showSheet(`<h3>Menu</h3><div class="mrow"><button type="button" data-act="mprev" aria-label="Mês anterior">‹</button><span id="mLbl">${esc(mName(month))}</span><button type="button" data-act="mnext" aria-label="Próximo mês">›</button></div><div class="menu">
   <button type="button" class="btn sec" data-act="export">Salvar backup (arquivo)</button>
-  <button type="button" class="btn sec" data-act="import">Restaurar backup</button>
+  <button type="button" class="btn sec" data-act="import">Restaurar backup (arquivo)</button>
+  <button type="button" class="btn sec" data-act="snaps">Recuperar dados de dias anteriores</button>
   <button type="button" class="btn sec" data-act="install">Como instalar no celular</button>
   <button type="button" class="btn del" style="width:100%" data-act="wipe">Apagar todos os dados</button>
   <button type="button" class="btn pri" style="width:100%" data-close>Fechar</button></div>
@@ -316,6 +339,8 @@ function menuAct(a,t){
   if(a==='mprev'||a==='mnext'){month=shift(month,a==='mprev'?-1:1);$('mLbl').textContent=mName(month);render();return}
   if(a==='export'){const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=`minhas-contas-backup-${todayISO}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup salvo nos downloads')}
   if(a==='import')$('fileIn').click();
+  if(a==='snaps'){idbGet('snaps').then(arr=>{arr=Array.isArray(arr)?arr:[];window.__snaps=arr;showSheet(`<h3>Cópias automáticas</h3>${arr.length?arr.map((x,i)=>`<button type="button" class="btn sec" style="width:100%;margin-bottom:8px;text-align:left" data-act="snap${i}">${esc(x.day.split('-').reverse().join('/'))} · ${(x.data.extras||[]).length} avulsos · ${(x.data.inst||[]).length} no cartão</button>`).join(''):'<p class="note">Ainda não há cópias.</p>'}<p class="note">O app guarda uma cópia por dia dos últimos 10 dias em que você usou.</p><div class="acts"><button type="button" class="btn pri" data-close>Fechar</button></div>`)});return}
+  if(/^snap\d+$/.test(a)){const x=(window.__snaps||[])[+a.slice(4)];if(x)importData(x.data);return}
   if(a==='install')showSheet(`<h3>Instalar no celular</h3><p><b>Android (Chrome):</b> menu ⋮ → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p><p><b>iPhone (Safari):</b> botão Compartilhar → <b>Adicionar à Tela de Início</b>.</p><p class="note">Depois disso o app abre com ícone próprio, em tela cheia e funciona sem internet.</p><div class="acts"><button type="button" class="btn pri" data-close>Entendi</button></div>`);
   if(a==='wipe'){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Toque de novo para apagar tudo';return}D=EMPTY();save();closeSheet();render();toast('Dados apagados')}
 }
@@ -328,7 +353,8 @@ function fromHash(){
   const m=location.hash.match(/^#importar=([A-Za-z0-9_\-]+)$/);if(!m)return;
   try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const txt=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));
     const x=JSON.parse(txt);history.replaceState(null,'',location.pathname);
-    if(D.incomes.length||D.inst.length||D.fixed.length){edit={type:'seed'};window.__seed=x;showSheet(`<h3>Carregar dados iniciais?</h3><p>Isso substitui o que já está salvo neste aparelho.</p><div class="acts"><button type="button" class="btn sec" data-close>Manter os atuais</button><button type="button" class="btn pri" id="seedOk">Substituir</button></div>`);$('seedOk').onclick=()=>importData(window.__seed)}
+    if(hasData(D)){toast('Seus dados já estão salvos. Abra sempre pelo ícone do app.');return}
+    if(false){edit={type:'seed'};window.__seed=x;showSheet(`<h3>Carregar dados iniciais?</h3><p>Isso substitui o que já está salvo neste aparelho.</p><div class="acts"><button type="button" class="btn sec" data-close>Manter os atuais</button><button type="button" class="btn pri" id="seedOk">Substituir</button></div>`);$('seedOk').onclick=()=>importData(window.__seed)}
     else importData(x);
   }catch(e){toast('Link de importação inválido')}
 }
@@ -346,10 +372,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('fab').onclick=()=>openForm({resumo:'ex',ganhos:'inc',fixos:'fix',cartao:'buy'}[tab]);
 $('bBuy').onclick=()=>openForm('buy');
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();scrollTo(0,0)}});
-load();render();fromHash();
+load();render();loadDeep().then(fromHash);showInstallHint();
 window.addEventListener('hashchange',fromHash);
+/* ---- aviso quando aberto fora do app instalado ---- */
+function showInstallHint(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone)return;
+  const inApp=/WhatsApp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+  const b=document.createElement('div');b.className='hint';
+  b.innerHTML=`<b>${inApp?'Você abriu pelo navegador do WhatsApp.':'Você está usando pelo navegador.'}</b> ${inApp?'Aqui os dados podem sumir. Abra no Chrome ou Safari e instale o app.':'Para os dados ficarem sempre salvos, instale e use pelo ícone na tela inicial.'} <button type="button" id="hintHow">Como instalar</button>`;
+  document.querySelector('header').after(b);
+  $('hintHow').onclick=()=>menuAct('install');
+}
 /* ---- atualização automática ---- */
-const APP_VER='2026.12.02-5';
+const APP_VER='2026.12.02-6';
 let swReg=null,reloading=false;
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
